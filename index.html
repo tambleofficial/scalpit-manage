@@ -90,7 +90,7 @@ none.hidden=cnt>0;
 function build(){
 ov=el('div');ov.id='smc-ov';ov.hidden=true;ov.setAttribute('role','region');ov.setAttribute('aria-labelledby','smc-h');
 ov.innerHTML='<div class="smc-in"><div class="smc-hd"><div><h2 id="smc-h">마케팅 캘린더</h2><p class="smc-sub"></p></div><button type="button" class="smc-x">닫기</button></div><div class="smc-bar"><div class="smc-mo"><button type="button" class="smc-pv" aria-label="이전 달">◀</button><b aria-live="polite"></b><button type="button" class="smc-nx" aria-label="다음 달">▶</button></div><div class="smc-f" role="group" aria-label="지점 고르기"></div></div><div class="smc-none">이 달에 등록된 마케팅 일정이 없습니다.</div><div class="smc-cal"></div><ul class="smc-notes"><li>기획안 초안 기준이며, 이벤트 이름과 세부 조건은 확정 전입니다.</li><li>지점을 고르면 그 지점과 전 지점 공통 일정이 함께 보입니다.</li></ul></div>';
-ov.querySelector('.smc-x').onclick=close;
+ov.querySelector('.smc-x').onclick=function(){close()};
 ov.querySelector('.smc-pv').onclick=function(){m--;if(m<0){m=11;y--}draw()};
 ov.querySelector('.smc-nx').onclick=function(){m++;if(m>11){m=0;y++}draw()};
 }
@@ -103,15 +103,18 @@ while(x&&x!==document.body){var r=x.getBoundingClientRect();if(r.left<40&&r.widt
 if(best&&Math.max(best.height,best.bottom)>window.innerHeight*0.5)ov.style.left=Math.round(best.right)+'px';
 }
 function open(){last=document.activeElement;draw();place();ov.hidden=false;if(fab)fab.hidden=true;mark(true);ov.querySelector('.smc-x').focus()}
-function close(){if(!ov||ov.hidden)return;ov.hidden=true;if(fab)fab.hidden=false;mark(false);if(location.hash==='#mkt-calendar')history.replaceState(null,'',location.pathname+location.search)}
-function mark(on){if(item&&item.isConnected){if(on)item.setAttribute('aria-current','page');else item.removeAttribute('aria-current');item.style.outline=on?'2px solid #d92027':'';item.style.outlineOffset=on?'-2px':''}}
+function close(nr){if(!ov||ov.hidden)return;ov.hidden=true;if(fab)fab.hidden=false;if(nr===true)prevOn=[];mark(false);if(location.hash==='#mkt-calendar')history.replaceState(null,'',location.pathname+location.search)}
+var prevOn=[];
+function mark(on){if(!item||!item.isConnected)return;var sibs=[].slice.call(item.parentElement.children);
+if(on){prevOn=sibs.filter(function(s){return s!==item&&s.classList.contains('on')});prevOn.forEach(function(s){s.classList.remove('on')});item.classList.add('on');item.setAttribute('aria-current','page')}
+else{item.classList.remove('on');item.removeAttribute('aria-current');if(!sibs.some(function(s){return s!==item&&s.classList.contains('on')}))prevOn.forEach(function(s){if(s.isConnected)s.classList.add('on')});prevOn=[]}}
 document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
 window.addEventListener('resize',function(){if(ov&&!ov.hidden)place()});
 /* 메뉴의 다른 항목을 누르면 캘린더 닫기 */
 document.addEventListener('click',function(e){
 if(!ov||ov.hidden)return;var t=e.target;
 if(ov.contains(t)||(item&&item.contains(t))||(fab&&fab.contains(t)))return;
-var nb=navBox();if(nb&&nb.contains(t))close();
+var nb=navBox();if(nb&&nb.contains(t))close(true);
 },true);
 function norm(s){return(s||'').replace(/\s+/g,' ').trim()}
 var NAVSEL='nav,aside,[role=navigation],[role=tablist],[role=menu],[class*=side],[class*=Side],[class*=menu],[class*=Menu],[class*=nav],[class*=Nav]';
@@ -139,6 +142,8 @@ c.id='smc-nav';c.setAttribute('role',c.getAttribute('role')||'button');c.tabInde
 var w=document.createTreeWalker(c,NodeFilter.SHOW_TEXT),t,done=false;
 while((t=w.nextNode())){if(norm(t.nodeValue)===an.label){t.nodeValue=t.nodeValue.replace(an.label,LABEL);done=true;break}}
 if(!done)c.textContent=LABEL;
+var sv=c.querySelector('svg'),sib=[].slice.call(an.el.parentElement.children).filter(function(s){return norm(s.textContent)==='예약'&&s.querySelector('svg')})[0];
+if(sv&&sib)sv.parentNode.replaceChild(sib.querySelector('svg').cloneNode(true),sv);
 c.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();if(ov.hidden)open();else close()},true);
 c.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}});
 return c}
