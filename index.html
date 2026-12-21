@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#16171b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="스칼프잇">
+<title>스칼프잇 경영관리</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#16171b;color:#f1f1f3;font:16px/1.5 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+main{max-width:760px;margin:0 auto;padding:calc(24px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom))}
+header{border-left:4px solid #d92027;padding-left:12px;margin-bottom:28px}
+h1{font-size:22px;line-height:1.3;margin:0}
+header p{margin:4px 0 0;color:#b4b6bd;font-size:14px}
+h2{font-size:17px;margin:0 0 10px}
+.wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:14px 6px;text-align:right;white-space:nowrap;border-bottom:1px solid #34363c;font-size:15px}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+th:last-child,td:last-child{padding-right:0}
+thead th{color:#b4b6bd;font-size:13px;font-weight:600;vertical-align:bottom}
+tbody th{font-weight:600}
+tfoot th,tfoot td{font-weight:700;border-bottom:0;border-top:2px solid #d92027}
+.notes{margin:20px 0 0;padding-left:18px;color:#b4b6bd;font-size:14px}
+@media (max-width:400px){th,td{font-size:13px;padding-left:4px;padding-right:4px}thead th{font-size:12px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>스칼프잇 경영관리</h1>
+<p>지점별 월 실매출 · 2026년</p>
+</header>
+<section aria-labelledby="sales">
+<h2 id="sales">실매출 합계 (원)</h2>
+<div class="wrap">
+<table>
+<thead><tr><th scope="col">지점</th><th scope="col">10월</th><th scope="col">11월</th><th scope="col">12월<br>1~21일</th></tr></thead>
+<tbody>
+<tr><th scope="row">압구정</th><td>86,870,000</td><td>91,770,000</td><td>58,616,000</td></tr>
+<tr><th scope="row">광교</th><td>49,630,600</td><td>35,434,000</td><td>18,756,000</td></tr>
+<tr><th scope="row">천안</th><td>38,213,900</td><td>29,791,600</td><td>18,915,300</td></tr>
+<tr><th scope="row">동탄</th><td>39,563,780</td><td>21,950,000</td><td>13,920,900</td></tr>
+</tbody>
+<tfoot><tr><th scope="row">합계</th><td>214,278,280</td><td>178,945,600</td><td>110,208,200</td></tr></tfoot>
+</table>
+</div>
+<ul class="notes">
+<li>12월은 21일까지의 금액입니다.</li>
+<li>압구정 10월·11월, 동탄 11월은 환불을 반영한 만 원 단위 금액입니다.</li>
+</ul>
+</section>
+</main>
+</body>
+</html>
