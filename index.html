@@ -16,7 +16,7 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#16171b;color:#f1f1f3;font:16px/1.5 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
-main{max-width:760px;margin:0 auto;padding:calc(24px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom))}
+main{max-width:1000px;margin:0 auto;padding:calc(24px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom))}
 header{border-left:4px solid #d92027;padding-left:12px;margin-bottom:28px}
 h1{font-size:22px;line-height:1.3;margin:0}
 header p{margin:4px 0 0;color:#b4b6bd;font-size:14px}
@@ -31,16 +31,35 @@ tbody th{font-weight:600}
 tfoot th,tfoot td{font-weight:700;border-bottom:0;border-top:2px solid #d92027}
 .notes{margin:20px 0 0;padding-left:18px;color:#b4b6bd;font-size:14px}
 @media (max-width:400px){th,td{font-size:13px;padding-left:4px;padding-right:4px}thead th{font-size:12px}}
+nav{display:flex;gap:8px;margin:0 0 28px}
+nav a{color:#f1f1f3;text-decoration:none;font-size:15px;padding:10px 14px;border-radius:8px;background:#24262c}
+section+section{margin-top:48px}
+.sub{margin:0 0 14px;color:#b4b6bd;font-size:14px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.filters button{font:inherit;font-size:14px;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid #4a4d55;background:transparent;color:#f1f1f3;cursor:pointer}
+.filters button[aria-pressed=true]{background:#f1f1f3;color:#16171b;border-color:#f1f1f3}
+a:focus-visible,button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:#34363c;border:1px solid #34363c}
+.wd{background:#24262c;color:#b4b6bd;font-size:13px;padding:6px 8px}
+.day{background:#16171b;min-height:104px;padding:6px}
+.day.ev{background:#2a1a1d}
+.day.today .dn{color:#fff;text-decoration:underline;text-underline-offset:4px}
+.dn{font-size:13px;color:#b4b6bd;font-weight:600}
+.dn span{display:none}
+.it{margin-top:6px;font-size:13px;line-height:1.35}
+.it b{display:block;color:var(--c)}
+@media (max-width:760px){.cal{display:block;background:none;border:0}.wd,.day.empty{display:none}.day{min-height:0;padding:12px;border-bottom:1px solid #34363c}.dn{font-size:15px;color:#f1f1f3}.dn span{display:inline}.it{font-size:15px}.it b{display:inline;margin-right:6px}}
 </style>
 </head>
 <body>
 <main>
 <header>
 <h1>스칼프잇 경영관리</h1>
-<p>지점별 월 실매출 · 2026년</p>
+<p>지점별 실매출과 마케팅 일정</p>
 </header>
+<nav aria-label="메뉴"><a href="#sales">실매출</a><a href="#calendar">마케팅 캘린더</a></nav>
 <section aria-labelledby="sales">
-<h2 id="sales">실매출 합계 (원)</h2>
+<h2 id="sales">2026년 지점별 월 실매출 (원)</h2>
 <div class="wrap">
 <table>
 <thead><tr><th scope="col">지점</th><th scope="col">10월</th><th scope="col">11월</th><th scope="col">12월<br>1~21일</th></tr></thead>
@@ -58,6 +77,55 @@ tfoot th,tfoot td{font-weight:700;border-bottom:0;border-top:2px solid #d92027}
 <li>압구정 10월·11월, 동탄 11월은 환불을 반영한 만 원 단위 금액입니다.</li>
 </ul>
 </section>
+<section id="calendar" aria-labelledby="cal-h">
+<h2 id="cal-h">마케팅 캘린더 · 2027년 1월</h2>
+<p class="sub">새해 두피 리셋, 평일 2인 이벤트: 1월 4일(월)~29일(금), 평일만. 동탄은 화요일 휴무. 붉은 칸이 이벤트 기간입니다.</p>
+<div class="filters" id="filters" role="group" aria-label="지점 고르기"></div>
+<div class="cal" id="cal"></div>
+<ul class="notes"><li>기획안 초안 기준이며, 이벤트 이름과 세부 조건은 확정 전입니다.</li><li>지점을 고르면 그 지점과 전 지점 공통 일정이 함께 보입니다.</li></ul>
+</section>
 </main>
+<script>
+(function(){
+var B={ap:['압구정','#ff8a84'],gw:['광교','#5fd39a'],ca:['천안','#f2c14e'],dt:['동탄','#8ab4ff'],hq:['전 지점','#d5d8df']};
+var T=[
+[4,'hq','이벤트 시작: 매장 안내, 당근, 숏폼, 쓰레드 첫 게시'],
+[4,'ap','월요일 2인 선착순 시작'],
+[5,'ca','화요일 집중일 첫 적용'],
+[6,'dt','수요일 집중일 첫 적용'],
+[6,'hq','지역 카페 1차 배포'],
+[7,'gw','목요일 집중일 첫 적용'],
+[8,'hq','인플루언서·먹스타그램 게시 시작 확인'],
+[11,'hq','주간 지점별 진행 점검 (제안)'],
+[11,'hq','CRM 2차: 재방문·신규 리마인드'],
+[15,'hq','2월 이벤트 기획안 만들기 (제안)'],
+[15,'hq','1월 중간 점검'],
+[18,'hq','주간 지점별 진행 점검 (제안)'],
+[18,'hq','당근 2차 소식'],
+[20,'hq','CRM 3차: 마감 임박 안내'],
+[22,'hq','체험단 2차, 지역 카페 2차 배포'],
+[25,'hq','주간 지점별 진행 점검 (제안)'],
+[29,'hq','이벤트 마지막 날: 횟수권 전환 안내']];
+var W=['월','화','수','목','금','토','일'],sel='all',cal=document.getElementById('cal'),fl=document.getElementById('filters'),n=new Date();
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e}
+function draw(){
+fl.textContent='';
+[['all','전체'],['ap','압구정'],['gw','광교'],['ca','천안'],['dt','동탄']].forEach(function(x){var b=el('button','',x[1]);b.type='button';b.setAttribute('aria-pressed',String(sel===x[0]));b.onclick=function(){sel=x[0];draw();fl.querySelector('[aria-pressed=true]').focus()};fl.appendChild(b)});
+cal.textContent='';
+W.forEach(function(w){cal.appendChild(el('div','wd',w))});
+var lead=(new Date(2027,0,1).getDay()+6)%7;
+for(var i=0;i<35;i++){
+var d=i-lead+1,wd=i%7;
+if(d<1||d>31){cal.appendChild(el('div','day empty'));continue}
+var items=T.filter(function(t){return t[0]===d&&(sel==='all'||t[1]===sel||t[1]==='hq')});
+var today=n.getFullYear()===2027&&n.getMonth()===0&&n.getDate()===d;
+var c=el('div','day'+(items.length?'':' empty')+(d>=4&&d<=29&&wd<5?' ev':'')+(today?' today':''));
+var h=el('div','dn',String(d));h.appendChild(el('span','','일 ('+W[wd]+')'));c.appendChild(h);
+items.forEach(function(t){var p=el('div','it');p.style.setProperty('--c',B[t[1]][1]);p.appendChild(el('b','',B[t[1]][0]));p.appendChild(document.createTextNode(t[2]));c.appendChild(p)});
+cal.appendChild(c)}
+}
+draw();
+})();
+</script>
 </body>
 </html>
